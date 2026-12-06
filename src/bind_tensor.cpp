@@ -47,7 +47,7 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
         .def("__getitem__", [](cas::sequence const &s, std::size_t i) {
             if (i >= s.size())
                 throw py::index_error("index out of range");
-            return s[i]; // returns 1-based
+            return s[i] + 1; // stored 0-based, returned 1-based
         })
         .def("__repr__", [](cas::sequence const &s) {
             std::ostringstream os;
