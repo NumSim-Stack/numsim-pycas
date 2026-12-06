@@ -14,7 +14,7 @@ set(NUMSIM_CAS_SOURCE_DIR "" CACHE PATH
     "Local path to numsim-cas source tree (leave empty to fetch from git)")
 set(NUMSIM_CAS_GIT_REPO "https://github.com/NumSim-Stack/numsim-cas.git" CACHE STRING
     "Git repository URL for numsim-cas")
-set(NUMSIM_CAS_GIT_TAG "move_to_virtual" CACHE STRING
+set(NUMSIM_CAS_GIT_TAG "main" CACHE STRING
     "Git tag/branch for numsim-cas")
 
 if(NUMSIM_CAS_SOURCE_DIR)
@@ -40,8 +40,12 @@ pybind11_add_module(_core NO_EXTRAS
   src/bind_tensor.cpp
   src/bind_tensor_to_scalar.cpp
   src/bind_cross_domain.cpp
-  src/bind_diff_bridge.cpp
 )
+# Works around -fvisibility-inlines-hidden (GCC/Clang only); MSVC has no symbol
+# visibility attribute and no such flag.
+if(NOT MSVC)
+  target_sources(_core PRIVATE src/bind_diff_bridge.cpp)
+endif()
 target_link_libraries(_core PRIVATE NumSim_CAS)
 target_include_directories(_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
