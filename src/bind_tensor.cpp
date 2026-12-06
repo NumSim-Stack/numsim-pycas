@@ -3,7 +3,6 @@
 #include <numsim_cas/basic_functions.h>
 #include <numsim_cas/tensor/tensor.h>
 #include <numsim_cas/tensor/tensor_zero.h>
-#include <numsim_cas/tensor/kronecker_delta.h>
 #include <numsim_cas/tensor/identity_tensor.h>
 #include <numsim_cas/tensor/projection_tensor.h>
 #include <numsim_cas/tensor/tensor_operators.h>
@@ -11,7 +10,7 @@
 #include <numsim_cas/tensor/tensor_functions.h>
 #include <numsim_cas/tensor/tensor_std.h>
 #include <numsim_cas/tensor/tensor_negative.h>
-#include <numsim_cas/tensor/functions/tensor_pow.h>
+#include <numsim_cas/tensor/wrappers/tensor_pow.h>
 #include <numsim_cas/scalar/scalar_constant.h>
 #include <numsim_cas/tensor/sequence.h>
 #include <numsim_cas/tensor/visitors/tensor_differentiation.h>
@@ -80,7 +79,7 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
     }, py::arg("dim"), py::arg("rank"), "Create a zero tensor");
 
     m.def("kronecker_delta", [](std::size_t dim) -> TensorExpr {
-        return cas::make_expression<cas::kronecker_delta>(dim);
+        return cas::make_expression<cas::identity_tensor>(dim, 2);
     }, py::arg("dim"), "Create a Kronecker delta tensor");
 
     m.def("identity_tensor", [](std::size_t dim, std::size_t rank) -> TensorExpr {
