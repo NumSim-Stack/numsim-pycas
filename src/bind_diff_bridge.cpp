@@ -14,13 +14,22 @@
 #include <numsim_cas/tensor/visitors/tensor_differentiation.h>
 #include <numsim_cas/tensor_to_scalar/visitors/tensor_to_scalar_differentiation.h>
 
+// Keep these definitions exported with both MSVC and GNU-style toolchains.
+#if defined(_WIN32)
+#define NUMSIM_PYCAS_DIFF_EXPORT __declspec(dllexport)
+#elif defined(__GNUC__) || defined(__clang__)
+#define NUMSIM_PYCAS_DIFF_EXPORT __attribute__((visibility("default")))
+#else
+#define NUMSIM_PYCAS_DIFF_EXPORT
+#endif
+
 namespace numsim::cas {
 
 // These match the signatures forward-declared in the differentiation
 // headers and defined inline in tensor_diff.h / tensor_to_scalar_diff.h.
 // We provide non-inline copies with default visibility.
 
-__attribute__((visibility("default")))
+NUMSIM_PYCAS_DIFF_EXPORT
 expression_holder<tensor_expression>
 tag_invoke(detail::diff_fn, std::type_identity<tensor_expression>,
            std::type_identity<tensor_expression>,
@@ -30,7 +39,7 @@ tag_invoke(detail::diff_fn, std::type_identity<tensor_expression>,
   return d.apply(expr);
 }
 
-__attribute__((visibility("default")))
+NUMSIM_PYCAS_DIFF_EXPORT
 expression_holder<tensor_expression>
 tag_invoke(detail::diff_fn,
            std::type_identity<tensor_to_scalar_expression>,
@@ -42,3 +51,5 @@ tag_invoke(detail::diff_fn,
 }
 
 } // namespace numsim::cas
+
+#undef NUMSIM_PYCAS_DIFF_EXPORT
