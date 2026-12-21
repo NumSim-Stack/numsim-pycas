@@ -14,8 +14,8 @@ set(NUMSIM_CAS_SOURCE_DIR "" CACHE PATH
     "Local path to numsim-cas source tree (leave empty to fetch from git)")
 set(NUMSIM_CAS_GIT_REPO "https://github.com/NumSim-Stack/numsim-cas.git" CACHE STRING
     "Git repository URL for numsim-cas")
-set(NUMSIM_CAS_GIT_TAG "move_to_virtual" CACHE STRING
-    "Git tag/branch for numsim-cas")
+set(NUMSIM_CAS_GIT_TAG "dfaed55fa992ceeeb0dcbc2a773d5b52d51c4d0f" CACHE STRING
+    "Git revision for numsim-cas")
 
 if(NUMSIM_CAS_SOURCE_DIR)
   FetchContent_Declare(numsim_cas SOURCE_DIR "${NUMSIM_CAS_SOURCE_DIR}")
