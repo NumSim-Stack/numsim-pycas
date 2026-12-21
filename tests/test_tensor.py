@@ -162,6 +162,28 @@ class TestSequence:
         assert s[1] == 2
         assert s[2] == 3
 
+    @pytest.mark.parametrize("indices", [[], [3, 1, 2]])
+    def test_sequence_round_trip_and_bounds(self, indices):
+        sequence = cas.Sequence(indices)
+        assert [sequence[i] for i in range(len(sequence))] == indices
+        assert repr(sequence) == "{" + ", ".join(map(str, indices)) + "}"
+        with pytest.raises(IndexError):
+            sequence[len(sequence)]
+        with pytest.raises(TypeError):
+            sequence[-1]
+
+    @pytest.mark.parametrize("dim", [2, 3])
+    def test_contraction_uses_one_based_slots(self, dim):
+        tensor = cas.tensor_variable("A", dim=dim, rank=2)
+        identity = cas.kronecker_delta(dim=dim)
+        assert cas.inner_product(tensor, [2], identity, [1]) == tensor
+        assert cas.inner_product(identity, [2], tensor, [1]) == tensor
+        assert cas.inner_product(tensor, [1], identity, [1]) == cas.trans(tensor)
+
+    def test_zero_is_not_a_mathematical_index(self):
+        with pytest.raises(IndexError):
+            cas.Sequence([0])
+
     def test_repr(self):
         s = cas.Sequence([1, 2, 3])
         assert "{" in repr(s)
