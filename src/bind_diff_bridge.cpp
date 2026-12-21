@@ -14,9 +14,12 @@
 #include <numsim_cas/tensor/visitors/tensor_differentiation.h>
 #include <numsim_cas/tensor_to_scalar/visitors/tensor_to_scalar_differentiation.h>
 
-// Keep these definitions exported with both MSVC and GNU-style toolchains.
+// Windows resolves these calls inside _core, including its linked static CAS
+// library. Keep the existing undecorated CAS declarations' DLL linkage there;
+// only PyInit__core is a required extension export. ELF/Mach-O still need the
+// original default visibility for this bridge.
 #if defined(_WIN32)
-#define NUMSIM_PYCAS_DIFF_EXPORT __declspec(dllexport)
+#define NUMSIM_PYCAS_DIFF_EXPORT
 #elif defined(__GNUC__) || defined(__clang__)
 #define NUMSIM_PYCAS_DIFF_EXPORT __attribute__((visibility("default")))
 #else
