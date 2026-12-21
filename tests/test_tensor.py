@@ -24,6 +24,14 @@ class TestTensorConstruction:
         assert d.dim == 3
         assert d.rank == 2
 
+    @pytest.mark.parametrize("dim", [2, 3])
+    def test_kronecker_delta_identity_semantics(self, dim):
+        delta = cas.kronecker_delta(dim=dim)
+        tensor = cas.tensor_variable("A", dim=dim, rank=2)
+        assert delta == cas.identity_tensor(dim=dim, rank=2)
+        assert delta * tensor == tensor
+        assert tensor * delta == tensor
+
     def test_identity_tensor(self):
         I = cas.identity_tensor(dim=3, rank=2)
         assert I.dim == 3
