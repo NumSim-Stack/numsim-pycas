@@ -80,7 +80,9 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
 
     m.def("kronecker_delta", [](std::size_t dim) -> TensorExpr {
         return cas::make_expression<cas::identity_tensor>(dim, 2);
-    }, py::arg("dim"), "Create a Kronecker delta tensor");
+    }, py::arg("dim"),
+    "Create a Kronecker delta tensor (the rank-2 identity; same as "
+    "identity_tensor(dim, 2))");
 
     m.def("identity_tensor", [](std::size_t dim, std::size_t rank) -> TensorExpr {
         return cas::make_expression<cas::identity_tensor>(dim, rank);

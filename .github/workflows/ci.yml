@@ -20,7 +20,7 @@ jobs:
             python: "3.11"
           - os: ubuntu-24.04
             python: "3.10"
-          - os: macos-latest
+          - os: macos-15
             python: "3.12"
           - os: windows-2022
             python: "3.12"
@@ -66,3 +66,4 @@ jobs:
           python examples/03_tensor_algebra.py
           python examples/04_tensor_to_scalar.py
           python examples/05_cross_domain.py
+          python examples/06_strain_energy.py

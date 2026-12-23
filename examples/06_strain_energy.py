@@ -99,12 +99,12 @@ print("W         =", W_flory)
 print()
 
 # =====================================================================
-# 5a. Tensor space assumptions: sym(C) → C, skew(C) → 0
+# 5a. Tensor space assumptions: sym(C) -> C, skew(C) -> 0
 # =====================================================================
 print("=== Tensor space assumptions ===")
 print("C is symmetric:", cas.is_symmetric(C))
-print("sym(C) → C:   ", cas.sym(C))                 # should print "C"
-print("skew(C) → 0:  ", cas.skew(C))                # should print zero
+print("sym(C) -> C:   ", cas.sym(C))                 # should print "C"
+print("skew(C) -> 0:  ", cas.skew(C))                # should print zero
 print()
 
 # =====================================================================
@@ -154,7 +154,7 @@ print("d(tr(C)^2)/dC   =", dtrC2)       # 2*tr(C)*I
 print()
 
 # =====================================================================
-# 7. Stress from Saint-Venant-Kirchhoff (polynomial → clean derivatives)
+# 7. Stress from Saint-Venant-Kirchhoff (polynomial -> clean derivatives)
 #    S = 2 * dW/dC = lambda * tr(E) * I + 2 * mu * E
 # =====================================================================
 print("=== Saint-Venant-Kirchhoff: stress via dW/dC ===")
