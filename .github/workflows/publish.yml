@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: NumSim-Stack/numsim-cas
-          ref: main
+          ref: 833a3766b34f5cffeaed398c6d7290a9b20344af
           path: numsim-cas-src
 
       - uses: actions/setup-python@v5

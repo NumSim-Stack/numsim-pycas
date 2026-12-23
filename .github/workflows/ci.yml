@@ -3,8 +3,7 @@ name: CI
 on:
   push:
     branches: [main, master]
-  pull_request:
-    branches: [main, master]
+  pull_request:   # any base, so stacked pull requests are tested too
   workflow_dispatch:
 
 jobs:
@@ -29,10 +28,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check that the numsim-cas pins match
+        if: runner.os == 'Linux'
+        run: |
+          pin=$(sed -n 's/^set(NUMSIM_CAS_GIT_TAG "\([0-9a-f]\{40\}\)".*/\1/p' CMakeLists.txt)
+          test -n "$pin" || { echo "no commit hash in CMakeLists.txt"; exit 1; }
+          for f in .github/workflows/ci.yml .github/workflows/publish.yml; do
+            ref=$(awk '$1 == "ref:" { print $2 }' "$f")
+            test "$ref" = "$pin" || { echo "$f pins '$ref', CMakeLists.txt pins $pin"; exit 1; }
+          done
+
       - uses: actions/checkout@v4
         with:
           repository: NumSim-Stack/numsim-cas
-          ref: main
+          ref: 833a3766b34f5cffeaed398c6d7290a9b20344af
           path: numsim-cas-src
 
       - uses: actions/setup-python@v5

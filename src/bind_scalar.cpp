@@ -98,7 +98,9 @@ void bind_scalar(py::module_ &m, py::class_<ScalarExpr> &cls) {
     // Differentiation
     m.def("diff", [](ScalarExpr const &expr, ScalarExpr const &wrt) -> ScalarExpr {
         return cas::diff(expr, wrt);
-    }, py::arg("expr"), py::arg("wrt"), "Differentiate expr with respect to wrt");
+    }, py::arg("expr"), py::arg("wrt"),
+    "Differentiate expr with respect to wrt. "
+    "Raises RuntimeError if wrt is not a symbol (named variable).");
 
     // Evaluation
     m.def("evaluate", [](ScalarExpr const &expr, py::dict const &values) {
