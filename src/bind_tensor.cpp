@@ -13,7 +13,7 @@
 #include <numsim_cas/tensor/wrappers/tensor_pow.h>
 #include <numsim_cas/scalar/scalar_constant.h>
 #include <numsim_cas/tensor/sequence.h>
-#include <numsim_cas/tensor/visitors/tensor_differentiation.h>
+#include <numsim_cas/tensor/tensor_diff.h>
 
 namespace cas = numsim::cas;
 
@@ -175,8 +175,7 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
 
     // Tensor differentiation
     m.def("diff", [](TensorExpr const &expr, TensorExpr const &wrt) -> TensorExpr {
-        cas::tensor_differentiation d(wrt);
-        return d.apply(expr);
+        return cas::diff(expr, wrt);
     }, py::arg("expr"), py::arg("wrt"),
     "Differentiate a tensor expression with respect to a tensor variable");
 

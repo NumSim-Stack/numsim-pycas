@@ -4,14 +4,42 @@
 #include <numsim_cas/scalar/scalar_constant.h>
 #include <numsim_cas/scalar/scalar_operators.h>
 #include <numsim_cas/scalar/scalar_std.h>
+#include <numsim_cas/tensor/visitors/tensor_evaluator.h>
 #include <numsim_cas/tensor/tensor_operators.h>
 #include <numsim_cas/tensor/tensor_std.h>
 #include <numsim_cas/tensor_to_scalar/tensor_to_scalar_operators.h>
 #include <numsim_cas/tensor_to_scalar/tensor_to_scalar_std.h>
 #include <numsim_cas/tensor_to_scalar/tensor_to_scalar_scalar_wrapper.h>
-#include <numsim_cas/tensor_to_scalar/visitors/tensor_to_scalar_differentiation.h>
+#include <numsim_cas/tensor_to_scalar/tensor_to_scalar_diff.h>
+#include <numsim_cas/tensor_to_scalar/visitors/tensor_to_scalar_evaluator.h>
 
 namespace cas = numsim::cas;
+
+namespace {
+
+// Binds {ScalarExpr: float, TensorExpr: flat row-major list} to an evaluator.
+template <typename Evaluator>
+void set_values(Evaluator &evaluator, py::dict const &values) {
+    for (auto &[key, val] : values) {
+        if (py::isinstance<ScalarExpr>(key)) {
+            evaluator.set_scalar(key.cast<ScalarExpr>(), val.cast<double>());
+            continue;
+        }
+        auto const symbol = key.cast<TensorExpr>();
+        auto const flat = val.cast<std::vector<double>>();
+        std::shared_ptr<cas::tensor_data_base<double>> data =
+            cas::make_tensor_data<double>(symbol.get().dim(), symbol.get().rank());
+        std::size_t size = 1;
+        for (std::size_t i = 0; i < symbol.get().rank(); ++i)
+            size *= symbol.get().dim();
+        if (flat.size() != size)
+            throw py::value_error("tensor value has the wrong number of entries");
+        std::copy(flat.begin(), flat.end(), data->raw_data());
+        evaluator.set(symbol, std::move(data));
+    }
+}
+
+} // namespace
 
 void bind_cross_domain(py::module_ &m,
                        py::class_<ScalarExpr> &scalar_cls,
@@ -78,10 +106,26 @@ void bind_cross_domain(py::module_ &m,
 
     // Differentiation: T2SExpr w.r.t. TensorExpr -> TensorExpr
     m.def("diff", [](T2SExpr const &expr, TensorExpr const &wrt) -> TensorExpr {
-        cas::tensor_to_scalar_differentiation d(wrt);
-        return d.apply(expr);
+        return cas::diff(expr, wrt);
     }, py::arg("expr"), py::arg("wrt"),
     "Differentiate a tensor-to-scalar expression with respect to a tensor variable");
+
+    // Private: numeric values of tensor and tensor-to-scalar expressions, used
+    // by the tests to check derivatives.
+    m.def("_evaluate", [](T2SExpr const &expr, py::dict const &values) {
+        cas::tensor_to_scalar_evaluator<double> evaluator;
+        set_values(evaluator, values);
+        return evaluator.apply(expr);
+    }, py::arg("expr"), py::arg("values"));
+    m.def("_evaluate", [](TensorExpr const &expr, py::dict const &values) {
+        cas::tensor_evaluator<double> evaluator;
+        set_values(evaluator, values);
+        auto const data = evaluator.apply(expr);
+        std::size_t size = 1;
+        for (std::size_t i = 0; i < data->rank(); ++i)
+            size *= data->dim();
+        return std::vector<double>(data->raw_data(), data->raw_data() + size);
+    }, py::arg("expr"), py::arg("values"));
 
     // TensorExpr with int/float (via ScalarExpr)
     tensor_cls.def("__mul__", [](TensorExpr const &a, double b) -> TensorExpr {

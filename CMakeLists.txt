@@ -14,8 +14,8 @@ set(NUMSIM_CAS_SOURCE_DIR "" CACHE PATH
     "Local path to numsim-cas source tree (leave empty to fetch from git)")
 set(NUMSIM_CAS_GIT_REPO "https://github.com/NumSim-Stack/numsim-cas.git" CACHE STRING
     "Git repository URL for numsim-cas")
-set(NUMSIM_CAS_GIT_TAG "main" CACHE STRING
-    "Git tag/branch for numsim-cas")
+set(NUMSIM_CAS_GIT_TAG "833a3766b34f5cffeaed398c6d7290a9b20344af" CACHE STRING
+    "Git commit/tag/branch for numsim-cas")
 
 if(NUMSIM_CAS_SOURCE_DIR)
   FetchContent_Declare(numsim_cas SOURCE_DIR "${NUMSIM_CAS_SOURCE_DIR}")
@@ -55,3 +55,6 @@ if(MSVC)
 endif()
 
 install(TARGETS _core DESTINATION numsim_cas)
+# The public API manifest of the numsim-cas sources the module was built from.
+install(FILES "${numsim_cas_SOURCE_DIR}/docs/public_api.json"
+        DESTINATION numsim_cas)
