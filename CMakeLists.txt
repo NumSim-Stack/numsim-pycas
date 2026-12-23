@@ -41,11 +41,6 @@ pybind11_add_module(_core NO_EXTRAS
   src/bind_tensor_to_scalar.cpp
   src/bind_cross_domain.cpp
 )
-# Works around -fvisibility-inlines-hidden (GCC/Clang only); MSVC has no symbol
-# visibility attribute and no such flag.
-if(NOT MSVC)
-  target_sources(_core PRIVATE src/bind_diff_bridge.cpp)
-endif()
 target_link_libraries(_core PRIVATE NumSim_CAS)
 target_include_directories(_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
@@ -56,5 +51,9 @@ endif()
 
 install(TARGETS _core DESTINATION numsim_cas)
 # The public API manifest of the numsim-cas sources the module was built from.
-install(FILES "${numsim_cas_SOURCE_DIR}/docs/public_api.json"
-        DESTINATION numsim_cas)
+set(NUMSIM_CAS_PUBLIC_API "${numsim_cas_SOURCE_DIR}/docs/public_api.json")
+if(EXISTS "${NUMSIM_CAS_PUBLIC_API}")
+  install(FILES "${NUMSIM_CAS_PUBLIC_API}" DESTINATION numsim_cas)
+else()
+  message(STATUS "Not installing public_api.json: no ${NUMSIM_CAS_PUBLIC_API}")
+endif()

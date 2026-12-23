@@ -68,6 +68,17 @@ def test_diff_tensor_to_scalar_by_tensor():
     assert value == pytest.approx([2 * v for v in transposed])
 
 
+def test_diff_determinant_by_tensor():
+    T = cas.tensor_variable("T", dim=3, rank=2)
+    expr = cas.det(T)
+    result = cas.diff(expr, T)
+
+    assert isinstance(result, cas.TensorExpr)
+    value = _evaluate(result, {T: POINT})
+    columns = central_difference(lambda p: [_evaluate(expr, {T: p})], POINT)
+    assert value == pytest.approx([c[0] for c in columns], abs=1e-6)
+
+
 def test_diff_trace_is_identity():
     T = cas.tensor_variable("T", dim=3, rank=2)
     result = cas.diff(cas.trace(T), T)

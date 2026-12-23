@@ -108,7 +108,8 @@ void bind_cross_domain(py::module_ &m,
     m.def("diff", [](T2SExpr const &expr, TensorExpr const &wrt) -> TensorExpr {
         return cas::diff(expr, wrt);
     }, py::arg("expr"), py::arg("wrt"),
-    "Differentiate a tensor-to-scalar expression with respect to a tensor variable");
+    "Differentiate a tensor-to-scalar expression with respect to a tensor variable. "
+    "Raises RuntimeError if wrt is not a symbol (named variable).");
 
     // Private: numeric values of tensor and tensor-to-scalar expressions, used
     // by the tests to check derivatives.

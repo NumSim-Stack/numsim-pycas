@@ -177,7 +177,8 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
     m.def("diff", [](TensorExpr const &expr, TensorExpr const &wrt) -> TensorExpr {
         return cas::diff(expr, wrt);
     }, py::arg("expr"), py::arg("wrt"),
-    "Differentiate a tensor expression with respect to a tensor variable");
+    "Differentiate a tensor expression with respect to a tensor variable. "
+    "Raises RuntimeError if wrt is not a symbol (named variable).");
 
     // Tensor pow
     m.def("pow", [](TensorExpr const &base, ScalarExpr const &exp) -> TensorExpr {
