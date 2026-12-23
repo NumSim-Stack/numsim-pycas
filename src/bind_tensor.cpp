@@ -3,7 +3,6 @@
 #include <numsim_cas/basic_functions.h>
 #include <numsim_cas/tensor/tensor.h>
 #include <numsim_cas/tensor/tensor_zero.h>
-#include <numsim_cas/tensor/kronecker_delta.h>
 #include <numsim_cas/tensor/identity_tensor.h>
 #include <numsim_cas/tensor/projection_tensor.h>
 #include <numsim_cas/tensor/tensor_operators.h>
@@ -11,10 +10,10 @@
 #include <numsim_cas/tensor/tensor_functions.h>
 #include <numsim_cas/tensor/tensor_std.h>
 #include <numsim_cas/tensor/tensor_negative.h>
-#include <numsim_cas/tensor/functions/tensor_pow.h>
+#include <numsim_cas/tensor/wrappers/tensor_pow.h>
 #include <numsim_cas/scalar/scalar_constant.h>
 #include <numsim_cas/tensor/sequence.h>
-#include <numsim_cas/tensor/visitors/tensor_differentiation.h>
+#include <numsim_cas/tensor/tensor_diff.h>
 
 namespace cas = numsim::cas;
 
@@ -48,7 +47,7 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
         .def("__getitem__", [](cas::sequence const &s, std::size_t i) {
             if (i >= s.size())
                 throw py::index_error("index out of range");
-            return s[i]; // returns 1-based
+            return s[i] + 1; // stored 0-based, returned 1-based
         })
         .def("__repr__", [](cas::sequence const &s) {
             std::ostringstream os;
@@ -80,8 +79,10 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
     }, py::arg("dim"), py::arg("rank"), "Create a zero tensor");
 
     m.def("kronecker_delta", [](std::size_t dim) -> TensorExpr {
-        return cas::make_expression<cas::kronecker_delta>(dim);
-    }, py::arg("dim"), "Create a Kronecker delta tensor");
+        return cas::make_expression<cas::identity_tensor>(dim, 2);
+    }, py::arg("dim"),
+    "Create a Kronecker delta tensor (the rank-2 identity; same as "
+    "identity_tensor(dim, 2))");
 
     m.def("identity_tensor", [](std::size_t dim, std::size_t rank) -> TensorExpr {
         return cas::make_expression<cas::identity_tensor>(dim, rank);
@@ -176,10 +177,10 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
 
     // Tensor differentiation
     m.def("diff", [](TensorExpr const &expr, TensorExpr const &wrt) -> TensorExpr {
-        cas::tensor_differentiation d(wrt);
-        return d.apply(expr);
+        return cas::diff(expr, wrt);
     }, py::arg("expr"), py::arg("wrt"),
-    "Differentiate a tensor expression with respect to a tensor variable");
+    "Differentiate a tensor expression with respect to a tensor variable. "
+    "Raises RuntimeError if wrt is not a symbol (named variable).");
 
     // Tensor pow
     m.def("pow", [](TensorExpr const &base, ScalarExpr const &exp) -> TensorExpr {

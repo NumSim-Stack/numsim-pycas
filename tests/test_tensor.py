@@ -24,6 +24,13 @@ class TestTensorConstruction:
         assert d.dim == 3
         assert d.rank == 2
 
+    @pytest.mark.parametrize("dim", [2, 3])
+    def test_kronecker_delta_is_rank_2_identity(self, dim):
+        delta = cas.kronecker_delta(dim=dim)
+        A = cas.tensor_variable("A", dim=dim, rank=2)
+        assert delta == cas.identity_tensor(dim=dim, rank=2)
+        assert delta * A == A
+
     def test_identity_tensor(self):
         I = cas.identity_tensor(dim=3, rank=2)
         assert I.dim == 3
@@ -153,6 +160,11 @@ class TestSequence:
         assert s[0] == 1
         assert s[1] == 2
         assert s[2] == 3
+
+    def test_non_monotone_round_trip(self):
+        s = cas.Sequence([3, 1, 2])
+        assert [s[0], s[1], s[2]] == [3, 1, 2]
+        assert repr(s) == "{3, 1, 2}"
 
     def test_repr(self):
         s = cas.Sequence([1, 2, 3])

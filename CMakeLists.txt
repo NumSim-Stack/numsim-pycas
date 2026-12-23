@@ -14,8 +14,8 @@ set(NUMSIM_CAS_SOURCE_DIR "" CACHE PATH
     "Local path to numsim-cas source tree (leave empty to fetch from git)")
 set(NUMSIM_CAS_GIT_REPO "https://github.com/NumSim-Stack/numsim-cas.git" CACHE STRING
     "Git repository URL for numsim-cas")
-set(NUMSIM_CAS_GIT_TAG "move_to_virtual" CACHE STRING
-    "Git tag/branch for numsim-cas")
+set(NUMSIM_CAS_GIT_TAG "833a3766b34f5cffeaed398c6d7290a9b20344af" CACHE STRING
+    "Git commit/tag/branch for numsim-cas")
 
 if(NUMSIM_CAS_SOURCE_DIR)
   FetchContent_Declare(numsim_cas SOURCE_DIR "${NUMSIM_CAS_SOURCE_DIR}")
@@ -40,7 +40,6 @@ pybind11_add_module(_core NO_EXTRAS
   src/bind_tensor.cpp
   src/bind_tensor_to_scalar.cpp
   src/bind_cross_domain.cpp
-  src/bind_diff_bridge.cpp
 )
 target_link_libraries(_core PRIVATE NumSim_CAS)
 target_include_directories(_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -51,3 +50,10 @@ if(MSVC)
 endif()
 
 install(TARGETS _core DESTINATION numsim_cas)
+# The public API manifest of the numsim-cas sources the module was built from.
+set(NUMSIM_CAS_PUBLIC_API "${numsim_cas_SOURCE_DIR}/docs/public_api.json")
+if(EXISTS "${NUMSIM_CAS_PUBLIC_API}")
+  install(FILES "${NUMSIM_CAS_PUBLIC_API}" DESTINATION numsim_cas)
+else()
+  message(STATUS "Not installing public_api.json: no ${NUMSIM_CAS_PUBLIC_API}")
+endif()
