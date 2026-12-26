@@ -1,5 +1,6 @@
 import pytest
 import numsim_cas as cas
+from numsim_cas._core import _evaluate
 
 
 class TestTensorConstruction:
@@ -67,6 +68,33 @@ class TestTensorOperators:
         result = T ** n
         assert isinstance(result, cas.TensorExpr)
         assert "T" in str(result) and "n" in str(result)
+
+    def test_pow_factors_out_scalar(self, T):
+        assert (2 * T) ** 2 == 4 * T ** 2
+        assert cas.pow(2 * T, 2) == 4 * cas.pow(T, 2)
+
+    def test_pow_of_negation(self, T):
+        assert (-T) ** 2 == T ** 2
+        assert cas.pow(-T, 2) == cas.pow(T, 2)
+
+    @pytest.mark.parametrize(
+        "exponent", [2, cas.constant(2)], ids=["int", "scalar"])
+    def test_pow_needs_rank_2(self, exponent):
+        b = cas.tensor_variable("b", dim=3, rank=1)
+        message = r"pow: tensor operand must be rank 2 \(got rank 1\)"
+        with pytest.raises(RuntimeError, match=message):
+            b ** exponent
+        with pytest.raises(RuntimeError, match=message):
+            cas.pow(b, exponent)
+
+    def test_pow_value(self, T):
+        point = [2.0, 0.3, -0.1,
+                 0.5, 1.5, 0.2,
+                 -0.4, 0.1, 1.8]
+        expected = [4 * sum(point[3 * i + k] * point[3 * k + j]
+                            for k in range(3))
+                    for i in range(3) for j in range(3)]
+        assert _evaluate((2 * T) ** 2, {T: point}) == pytest.approx(expected)
 
 
 class TestTensorFunctions:
