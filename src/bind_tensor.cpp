@@ -10,8 +10,6 @@
 #include <numsim_cas/tensor/tensor_functions.h>
 #include <numsim_cas/tensor/tensor_std.h>
 #include <numsim_cas/tensor/tensor_negative.h>
-#include <numsim_cas/tensor/wrappers/tensor_pow.h>
-#include <numsim_cas/scalar/scalar_constant.h>
 #include <numsim_cas/tensor/sequence.h>
 #include <numsim_cas/tensor/tensor_diff.h>
 
@@ -109,11 +107,10 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
     cls.def("__mul__", [](TensorExpr const &a, TensorExpr const &b) -> TensorExpr { return a * b; });
     cls.def("__neg__", [](TensorExpr const &a) -> TensorExpr { return -a; });
     cls.def("__pow__", [](TensorExpr const &a, ScalarExpr const &b) -> TensorExpr {
-        return cas::make_expression<cas::tensor_pow>(a, b);
+        return cas::pow(a, b);
     });
     cls.def("__pow__", [](TensorExpr const &a, int b) -> TensorExpr {
-        return cas::make_expression<cas::tensor_pow>(
-            a, cas::make_expression<cas::scalar_constant>(b));
+        return cas::pow(a, b);
     });
 
     // Tensor functions (module-level)
@@ -184,11 +181,10 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
 
     // Tensor pow
     m.def("pow", [](TensorExpr const &base, ScalarExpr const &exp) -> TensorExpr {
-        return cas::make_expression<cas::tensor_pow>(base, exp);
+        return cas::pow(base, exp);
     }, py::arg("base"), py::arg("exp"));
     m.def("pow", [](TensorExpr const &base, int exp) -> TensorExpr {
-        return cas::make_expression<cas::tensor_pow>(
-            base, cas::make_expression<cas::scalar_constant>(exp));
+        return cas::pow(base, exp);
     }, py::arg("base"), py::arg("exp"));
 
     // Tensor space assumptions
